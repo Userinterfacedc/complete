@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>PPS Clearance</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== PREMIUM DARK THEME ===== */
+        :root {
+            --bg-main: #020617;
+            --bg-card: #0f172a;
+            --bg-input: #1e293b;
+            --accent: #38bdf8;
+            --border: rgba(255, 255, 255, 0.1);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            font-size: 16px;
+            /* Increased font size */
+            overflow: hidden;
+        }
+
+        /* WINDOW */
+        .window {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* TOP HEADER */
+        .page-header {
+            background: var(--bg-card);
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0;
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .close-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+        }
+
+        .close-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        /* TOOLBAR */
+        .toolbar {
+            padding: 12px 24px;
+            background: rgba(15, 23, 42, 0.5);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 12px;
+        }
+
+        .toolbar input {
+            background: var(--bg-input);
+            color: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            font-size: 14px;
+            outline: none;
+            width: 280px;
+            transition: all 0.2s;
+        }
+
+        .toolbar input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+        }
+
+        /* FORM */
+        .form-section {
+            padding: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select {
+            height: 42px;
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: white;
+            padding: 0 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+        }
+
+        /* TITLE */
+        .table-title {
+            background: rgba(56, 189, 248, 0.1);
+            padding: 12px 24px;
+            font-weight: 700;
+            color: var(--accent);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* CONTENT */
+        .content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* TABLE */
+        .table-area {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+        }
+
+        .grid {
+            flex: 1;
+            overflow: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.8);
+            position: sticky;
+            top: 0;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 12px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        td {
+            border-bottom: 1px solid var(--border);
+            padding: 14px 12px;
+            font-size: 14px;
+        }
+
+        /* ROW */
+        tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        /* SELECTED ROW */
+        tr.selected {
+            background: rgba(56, 189, 248, 0.15) !important;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* SIDE PANEL */
+        .side {
+            flex: 1;
+            background: var(--bg-card);
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .side h4 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            color: var(--accent);
+        }
+
+        /* FOOTER */
+        .footer {
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* BUTTON */
+        button {
+            border: 1px solid var(--border);
+            background: var(--bg-input);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #334155;
+            border-color: var(--text-secondary);
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #020617;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        /* CUSTOM SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-main);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="window">
+
+        <!-- TOP HEADER -->
+        <header class="page-header">
+            <h1>📑 Aligner Clearance & Tracking</h1>
+            <button class="close-btn" onclick="closePopup()">✕</button>
+        </header>
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+            <input id="barcode" placeholder="Scan JobCard barcode...">
+            <button class="btn-primary" onclick="searchBarcode()">🔍 Search</button>
+        </div>
+
+        <!-- FORM SECTION -->
+        <div class="form-section">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Section Order</label>
+                    <input type="text" placeholder="Entry section order">
+                </div>
+                <div class="form-group">
+                    <label>Table Allocation</label>
+                    <select>
+                        <option>Select Table...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date">
+                </div>
+                <div class="form-group">
+                    <label>Current Time</label>
+                    <input type="time">
+                </div>
+            </div>
+        </div>
+
+        <div class="table-title">Live JobCard Data Details</div>
+
+        <div class="content">
+
+            <!-- TABLE -->
+            <div class="table-area">
+                <div class="grid">
+                    <table id="grid">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>JobCard</th>
+                                <th>Customer</th>
+                                <th>Total</th>
+                                <th>Model</th>
+                                <th>Print</th>
+                                <th>Thermo</th>
+                                <th>Cut</th>
+                                <th style="width: 40px;">Sel</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SIDE -->
+            <div class="side">
+                <h4>Case Details</h4>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>JobCard ID</label>
+                    <input id="d_job" readonly style="background: rgba(0,0,0,0.2);">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Model Stage</label>
+                    <input id="d_model">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Print Stage</label>
+                    <input id="d_print">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Thermo Stage</label>
+                    <input id="d_thermo">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Cutting Stage</label>
+                    <input id="d_cut">
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <footer class="footer">
+            <div style="display: flex; gap: 8px;">
+                <button class="btn-primary" style="padding: 10px 30px;">Save Changes</button>
+                <button onclick="closePopup()">Cancel</button>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button>Advanced Search</button>
+                <button onclick="location.reload()">Refresh Grid</button>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+
+        /* ===== CLOSE POPUP ===== */
+        function closePopup() {
+            if (window.parent && window.parent.closeAlignerPopup) {
+                window.parent.closeAlignerPopup();
+            } else {
+                window.close();
+            }
+        }
+
+        /* ===== DATA ===== */
+        let data = [
+            { jc: "260217378453", cust: "SHAS DENTAL", total: 28, model: 28, print: 0, thermo: 0, cut: 0 },
+            { jc: "260217378454", cust: "ALI ORTHO", total: 20, model: 20, print: 5, thermo: 0, cut: 0 },
+            { jc: "260217378455", cust: "SMILE CENTER", total: 12, model: 12, print: 12, thermo: 8, cut: 0 }
+        ];
+
+        /* ===== RENDER ===== */
+        function render() {
+            let html = "";
+            data.forEach((r, i) => {
+                html += `
+        <tr onclick="selectRow(${i})">
+            <td>${i + 1}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.jc}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.cust}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.total}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.model}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.print}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.thermo}</td>
+            <td contenteditable onkeydown="cellNav(event)">${r.cut}</td>
+            <td><input type="checkbox" onchange="updateStage(${i})"></td>
+        </tr>`;
+            });
+            document.querySelector("#grid tbody").innerHTML = html;
+        }
+        render();
+
+        /* ===== SELECT ===== */
+        let selectedIndex = -1;
+
+        function selectRow(i) {
+            selectedIndex = i;
+
+            document.querySelectorAll("#grid tr").forEach(tr => tr.classList.remove("selected"));
+            const rows = document.querySelectorAll("#grid tbody tr");
+            if (rows[i]) rows[i].classList.add("selected");
+
+            let r = data[i];
+            if (r) {
+                document.getElementById('d_job').value = r.jc;
+                document.getElementById('d_model').value = r.model;
+                document.getElementById('d_print').value = r.print;
+                document.getElementById('d_thermo').value = r.thermo;
+                document.getElementById('d_cut').value = r.cut;
+            }
+        }
+
+        /* ===== ENTER NAV ===== */
+        function cellNav(e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                let td = e.target.closest("td");
+                let tr = td.parentElement;
+                let next = td.nextElementSibling;
+
+                if (next) {
+                    next.focus();
+                } else {
+                    let nextRow = tr.nextElementSibling;
+                    if (nextRow) {
+                        nextRow.children[1].focus();
+                    }
+                }
+            }
+        }
+
+        /* FORM NAV */
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && e.target.tagName === "INPUT") {
+                e.preventDefault();
+                let inputs = [...document.querySelectorAll("input,select")];
+                let i = inputs.indexOf(e.target);
+                if (inputs[i + 1]) inputs[i + 1].focus();
+            }
+        });
+
+        /* ===== BARCODE ===== */
+        function searchBarcode() {
+            let val = document.getElementById('barcode').value.trim();
+            let index = data.findIndex(d => d.jc === val);
+
+            if (index >= 0) {
+                selectRow(index);
+                document.querySelectorAll("#grid tbody tr")[index].scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else if (val) {
+                alert("JobCard not found in current batch.");
+            }
+        }
+
+        document.getElementById('barcode').addEventListener("keydown", e => {
+            if (e.key === "Enter") searchBarcode();
+        });
+
+        /* ===== STAGE UPDATE ===== */
+        function updateStage(i) {
+            let r = data[i];
+            // Dummy progression logic
+            r.model = Math.min(r.total, r.model + 1);
+            r.print = Math.min(r.model, r.print + 1);
+
+            render();
+            selectRow(i);
+        }
+
+        /* ===== AUTO SAVE ===== */
+        document.addEventListener("blur", function (e) {
+            if (e.target.hasAttribute("contenteditable")) {
+                let tr = e.target.parentElement;
+                let i = tr.rowIndex - 1;
+
+                let cells = tr.children;
+
+                if (data[i]) {
+                    data[i] = {
+                        jc: cells[1].innerText,
+                        cust: cells[2].innerText,
+                        total: +cells[3].innerText,
+                        model: +cells[4].innerText,
+                        print: +cells[5].innerText,
+                        thermo: +cells[6].innerText,
+                        cut: +cells[7].innerText
+                    };
+                }
+            }
+        }, true);
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multiscan Jobcard Processor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --surface: #0f172a;
+            --surface-2: #1e293b;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --success: #22c55e;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --radius: 12px;
+            --font: 'Inter', sans-serif;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin: 0;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-segment {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            margin-bottom: 30px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 12px;
+        }
+
+        input {
+            flex: 1;
+            background: var(--surface-2);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 20px;
+            color: var(--text-primary);
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: 700;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            padding: 14px 24px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            border: none;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-add {
+            background: var(--success);
+            color: white;
+            height: 54px;
+            width: 100px;
+        }
+
+        .btn-update {
+            background: var(--success);
+            color: white;
+            padding: 16px 40px;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .jobcard-list-box {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .scanned-items {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .job-card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+        }
+
+        .empty-view {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Multiscan Processor</h1>
+            <span style="font-size:12px; color:var(--text-muted); font-weight:800;">ACTIVE SESSION</span>
+        </div>
+
+        <div class="card">
+            <div style="flex:1;">
+                <label>Barcode Reader Input</label>
+                <input type="text" id="jcInput" placeholder="Scan barcode here..." autofocus autocomplete="off"
+                    style="width: 100%;">
+            </div>
+
+            <div class="jobcard-list-box">
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px;">
+                    <label>Batch Queue (<span id="batchCount">0</span>)</label>
+                    <button onclick="clearAll()"
+                        style="background:none; border:none; color:var(--text-muted); font-size:10px; cursor:pointer;">REMOVE
+                        ALL</button>
+                </div>
+
+                <div id="noItems" class="empty-view">Scan a jobcard to start the batch list</div>
+                <ul id="itemList" class="scanned-items"></ul>
+            </div>
+
+            <div class="footer">
+                <button class="btn btn-ghost" onclick="parent.postMessage('CLOSE_MULTISCAN', '*')">Cancel</button>
+                <button class="btn btn-update" onclick="commitBatch()">SUBMIT BATCH</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var batchQueue = [];
+        var parentData = null;
+
+        // Request data from parent on load
+        window.parent.postMessage({ type: 'MULTISCAN_REQUEST_DATA' }, '*');
+
+        // Listen for data from parent
+        window.addEventListener('message', function (event) {
+            if (event.data && event.data.type === 'MULTISCAN_DATA') {
+                parentData = event.data;
+            }
+        });
+
+        function getJobcardInfo(val) {
+            if (!parentData || !parentData.jobcards) return null;
+            var jc = parentData.jobcards[val];
+            if (!jc) return null;
+
+            var routes = parentData.routes;
+            var stages = parentData.stages;
+
+            var routeArr = routes[jc.route];
+            var secObj = (routeArr && routeArr[jc.sectionIdx]) || { code: "FIN", name: "FINISH" };
+            var stgObj = (stages && stages[jc.stageIdx]) || { label: "Unknown" };
+
+            return {
+                customer: jc.customer || "Active Case",
+                section: secObj.code,
+                status: stgObj.label
+            };
+        }
+
+        function manualAdd() {
+            var inputExp = document.getElementById('jcInput');
+            var val = inputExp.value.trim();
+            if (!val) return;
+
+            // Check for duplicate
+            for (var i = 0; i < batchQueue.length; i++) {
+                if (batchQueue[i].id === val) {
+                    inputExp.value = '';
+                    return;
+                }
+            }
+
+            var info = getJobcardInfo(val);
+
+            if (!info) {
+                window.parent.postMessage({ type: 'MULTISCAN_TOAST', msg: 'Jobcard ' + val + ' not found', toastType: 'error' }, '*');
+                inputExp.value = '';
+                return;
+            }
+
+            // VALIDATION: Batch uniformity — all must match the first scanned item
+            if (batchQueue.length > 0) {
+                var first = batchQueue[batchQueue.length - 1]; // First scanned is last in array (unshift)
+                if (first.section !== info.section || first.status !== info.status) {
+                    window.parent.postMessage({
+                        type: 'MULTISCAN_TOAST',
+                        msg: 'Jobcard ' + val + ' ignored — belongs to ' + info.section + ' (' + info.status + '). Batch requires ' + first.section + ' (' + first.status + ')',
+                        toastType: 'error'
+                    }, '*');
+                    inputExp.value = '';
+                    return;
+                }
+            }
+
+            // Valid entry
+            batchQueue.unshift({ id: val, customer: info.customer, section: info.section, status: info.status });
+            inputExp.value = '';
+            refreshView();
+        }
+
+        function refreshView() {
+            var listEl = document.getElementById('itemList');
+            var emptyEl = document.getElementById('noItems');
+            var countEl = document.getElementById('batchCount');
+
+            countEl.innerHTML = batchQueue.length;
+
+            if (batchQueue.length > 0) {
+                emptyEl.style.display = 'none';
+            } else {
+                emptyEl.style.display = 'block';
+            }
+
+            var html = '';
+            for (var i = 0; i < batchQueue.length; i++) {
+                var item = batchQueue[i];
+                html += '<li class="job-card-item">' +
+                    '<div>' +
+                    '<div style="color:var(--accent); font-weight:700; font-family:monospace;">' + item.id + '</div>' +
+                    '<div style="font-size:11px; color:var(--text-muted);">' + item.section + ' &bull; ' + item.status + '</div>' +
+                    '</div>' +
+                    '<div style="cursor:pointer; opacity:0.5;" onclick="removeOne(\'' + item.id + '\')">✕</div>' +
+                    '</li>';
+            }
+            listEl.innerHTML = html;
+            document.getElementById('jcInput').focus();
+
+            // Notify parent of queue change
+            window.parent.postMessage({ type: 'MULTISCAN_QUEUE_UPDATE', count: batchQueue.length }, '*');
+        }
+
+        function removeOne(id) {
+            batchQueue = batchQueue.filter(function (x) { return x.id !== id; });
+            refreshView();
+        }
+
+        function clearAll() {
+            batchQueue = [];
+            refreshView();
+        }
+
+        function commitBatch() {
+            if (batchQueue.length === 0) return;
+            var ids = [];
+            for (var i = 0; i < batchQueue.length; i++) {
+                ids.push(batchQueue[i].id);
+            }
+            window.parent.postMessage({ type: 'MULTISCAN_COMMIT', ids: ids }, '*');
+        }
+
+        // Scanner input (Enter key)
+        var inputEl = document.getElementById('jcInput');
+        inputEl.onkeydown = function (e) {
+            if (e.keyCode === 13) {
+                e.preventDefault();
+                var val = inputEl.value.trim();
+                if (val) {
+                    manualAdd();
+                } else if (batchQueue.length > 0) {
+                    commitBatch();
+                }
+            }
+        };
+
+        // AUTO-ADD: scanners that don't send Enter
+        inputEl.oninput = function (e) {
+            var val = inputEl.value.trim();
+            if (val.length >= 12 && /^\d+$/.test(val)) {
+                manualAdd();
+            }
+        };
+
+        // Keep focus
+        document.body.onclick = function () {
+            inputEl.focus();
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobcard Status Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: transparent;
+            --surface: #0f172a;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --radius: 12px;
+            --font: 'Inter', sans-serif;
+            --success: #22c55e;
+        }
+
+        [data-theme="light"] {
+            --surface: #ffffff;
+            --border: rgba(0, 0, 0, 0.1);
+            --text-primary: #000000;
+            --text-secondary: #000000;
+            --text-muted: #4b5563;
+        }
+
+        /* Accent Colors */
+        [data-accent="emerald"] {
+            --accent: #10b981;
+        }
+
+        [data-accent="violet"] {
+            --accent: #8b5cf6;
+        }
+
+        [data-accent="amber"] {
+            --accent: #f59e0b;
+        }
+
+        [data-accent="rose"] {
+            --accent: #f43f5e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow: hidden;
+            padding: 8px;
+        }
+
+        .status-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            height: calc(100vh - 16px);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(12px);
+        }
+
+        .header {
+            padding: 10px 14px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header h3 {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.5);
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .list {
+            flex: 1;
+            overflow: hidden;
+            padding: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 12px;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .item-row {
+            background: rgba(255, 255, 255, 0.02);
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .item-row td {
+            padding: 12px;
+            border-top: 1px solid transparent;
+            border-bottom: 1px solid transparent;
+        }
+
+        .item-row td:first-child {
+            border-left: 1px solid transparent;
+            border-top-left-radius: 10px;
+            border-bottom-left-radius: 10px;
+        }
+
+        .item-row td:last-child {
+            border-right: 1px solid transparent;
+            border-top-right-radius: 10px;
+            border-bottom-right-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="status-container">
+        <div class="header">
+            <div class="live-dot"></div>
+            <h3>Connected Jobcards</h3>
+        </div>
+        <div class="list" id="statusList">
+            <table id="statusTable">
+                <thead>
+                    <tr>
+                        <th style="width: 45%;">Jobcard Number</th>
+                        <th style="width: 30%;">Status</th>
+                        <th style="width: 25%;">Section</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Rows will be added here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        const allPossibleJC = [
+            { id: "260217423571", customer: "Royal Smiles", section: "REGDAE", status: "Section In" },
+            { id: "260227141112", customer: "Smile Clinic", section: "FIPLAN", status: "Work End" },
+            { id: "260216121815", customer: "Aesthetic Dental", section: "REGDAE", status: "Work Start" },
+            { id: "251044935812", customer: "Elite Ortho", section: "REGDAE", status: "QI Pass" }
+        ];
+
+        let currentActiveId = null;
+
+        function renderList(activeId = null) {
+            currentActiveId = activeId;
+            const tbody = document.getElementById('tableBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const isFullView = urlParams.get('view') === 'full';
+
+            if (isFullView) {
+                document.body.classList.add('full-view');
+            }
+
+            allPossibleJC.forEach(jc => {
+                const row = document.createElement('tr');
+                row.className = `item-row`;
+
+                row.innerHTML = `
+                    <td>
+                        <div style="display:flex; flex-direction:column;">
+                            <span style="font-family:monospace; font-size:16px; font-weight:700; color:var(--text-primary);">${jc.id}</span>
+                            <div style="display:flex; align-items:center; gap:6px; opacity:0.7;">
+                                <span style="font-size:11px; font-weight:600; color:var(--text-muted);">${jc.customer}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span style="font-size:11px; font-weight:800; padding:4px 10px; border-radius:20px; background:var(--border); color:var(--text-secondary); text-transform:uppercase;">${jc.status}</span>
+                    </td>
+                    <td>
+                        <span style="font-size:11px; color:var(--accent); font-weight:800; text-transform:uppercase;">${jc.section}</span>
+                    </td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        // Handle parent messages for theme/accent
+        window.addEventListener('message', (event) => {
+            if (event.data.type === 'THEME_UPDATE') {
+                document.documentElement.setAttribute('data-theme', event.data.theme);
+            }
+            if (event.data.type === 'ACCENT_UPDATE') {
+                document.documentElement.setAttribute('data-accent', event.data.accent);
+            }
+            if (event.data.type === 'ACTIVE_JC_UPDATE') {
+                renderList(event.data.activeId);
+            }
+            if (event.data.type === 'ACTIVE_CARDS_SYNC') {
+                // In a real app, this list would come from a server. 
+                // Here we update our internal list with the latest from parent.
+                allPossibleJC.length = 0; // Clear and replace
+                allPossibleJC.push(...event.data.cards);
+                renderList(event.data.activeId);
+            }
+        });
+
+        // Initial theme from localStorage
+        const savedTheme = localStorage.getItem('dentcare-theme') || 'dark';
+        const savedAccent = localStorage.getItem('dentcare-accent') || 'blue';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-accent', savedAccent);
+
+        // Initial render
+        renderList();
+
+        // Auto-refresh simulation
+        setInterval(() => {
+            // In a real app, you'd fetch real data here
+        }, 5000);
+    </script>
+</body>
+
+</html>

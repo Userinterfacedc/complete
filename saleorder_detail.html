@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Order Entry — Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #020617;
+            --surface: rgba(15, 23, 42, 0.7);
+            --surface-hover: rgba(30, 41, 59, 0.8);
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #38bdf8;
+            --accent-glow: rgba(56, 189, 248, 0.2);
+            --info: #0ea5e9;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+            --font: 'Inter', system-ui, -apple-system, sans-serif;
+            --glass: blur(12px) saturate(180%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-image:
+                radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(139, 92, 246, 0.08) 0%, transparent 50%);
+        }
+
+        .app-container {
+            width: 95vw;
+            height: 90vh;
+            background: var(--surface);
+            backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── Header ──────────────────────────────── */
+        .header {
+            padding: 20px 32px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(90deg, rgba(56, 189, 248, 0.05) 0%, transparent 100%);
+        }
+
+        .header-title-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .so-badge {
+            background: rgba(56, 189, 248, 0.1);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            font-size: 14px;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 12px;
+        }
+
+        .control-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .control-btn.close:hover {
+            background: var(--danger);
+            border-color: var(--danger);
+            color: white;
+        }
+
+        /* ── Main Content ───────────────────────── */
+        .content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Form Grid */
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .field input,
+        .field select {
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-size: 13px;
+            transition: all 0.2s;
+            width: 100%;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .field input[readonly] {
+            background: rgba(15, 23, 42, 0.3);
+            color: var(--text-muted);
+            cursor: default;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 2px;
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+            border: none;
+            background: transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--accent);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--accent);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* Table */
+        .table-wrapper {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            flex: 1;
+            min-height: 250px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 14px 16px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        tr.highlight {
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+        tr.highlight td {
+            color: #fda4af;
+        }
+
+        /* Bottom Section */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .remarks-box {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--text-secondary);
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(15, 23, 42, 0.5) 100%);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .summary-line.total {
+            margin-top: 8px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .total-label {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .total-value {
+            font-size: 20px;
+            font-weight: 800;
+            color: #ef4444;
+            text-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        /* Footer / Actions */
+        .footer {
+            padding: 24px 32px;
+            background: rgba(2, 6, 23, 0.5);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .action-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--border);
+            background: var(--surface-hover);
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .btn.primary {
+            background: var(--accent);
+            color: #020617;
+            border: none;
+            box-shadow: 0 4px 14px 0 rgba(56, 189, 248, 0.3);
+        }
+
+        .btn.primary:hover {
+            background: #7dd3fc;
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.4);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="header">
+            <div class="header-title-group">
+                <div class="so-badge">SO #<span id="jcIdHeader">GWT000066</span></div>
+                <h1>Sales Order Entry</h1>
+            </div>
+            <div class="header-controls">
+                <button class="control-btn">—</button>
+                <button class="control-btn">▢</button>
+                <button class="control-btn close" onclick="window.close()">×</button>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+        <div class="content">
+            <!-- TOP FIELDS -->
+            <div class="section-grid">
+                <div class="card">
+                    <div class="field">
+                        <label>Customer Name</label>
+                        <input type="text" value="SMILE PROFILE DENTAL SPECIALITIES" readonly>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="field">
+                            <label>Customer Code</label>
+                            <input type="text" value="GWT000066" readonly>
+                        </div>
+                        <div class="field">
+                            <label>Phone Number</label>
+                            <input type="text" placeholder="+91 ...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="field">
+                        <label>Patient Name</label>
+                        <input type="text" value="YOWA JIMEEN">
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="field">
+                            <label>Patient ID</label>
+                            <input type="text" placeholder="PID-000">
+                        </div>
+                        <div class="field">
+                            <label>Age</label>
+                            <input type="text" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                        <div class="field">
+                            <label>Order Date</label>
+                            <input type="text" value="30/03/2024" readonly>
+                        </div>
+                        <div class="field">
+                            <label>Current Stage</label>
+                            <select>
+                                <option>Scanning</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Series / Order No.</label>
+                        <div style="display:flex; gap:8px;">
+                            <select style="flex:0.4;">
+                                <option>SO_2024</option>
+                            </select>
+                            <input type="text" value="449358" style="flex:1;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABS -->
+            <nav class="tabs-container">
+                <button class="tab-btn">Contents</button>
+                <button class="tab-btn">Address</button>
+                <button class="tab-btn">Related Orders</button>
+                <button class="tab-btn">Details</button>
+                <button class="tab-btn active">Job Order</button>
+                <button class="tab-btn">Attachments</button>
+                <button class="tab-btn">Wearing Schedule</button>
+            </nav>
+
+            <!-- DATA TABLE -->
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:50px;">#</th>
+                            <th>Date</th>
+                            <th>User</th>
+                            <th>Product</th>
+                            <th>Description</th>
+                            <th>JobOrder No</th>
+                            <th>Status</th>
+                            <th>Next Stage</th>
+                            <th>Invoice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>30-03-2024</td>
+                            <td>DPT347...</td>
+                            <td>DINACA061...</td>
+                            <td>DENTCARE ALIGNERS WO...</td>
+                            <td>24034493581</td>
+                            <td><span style="color:var(--accent)">SectionIN</span></td>
+                            <td>ALIGNER TSD</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>30-03-2024</td>
+                            <td>DP2350...</td>
+                            <td>DINACA021...</td>
+                            <td>DENTCARE ALIGNERS PLA...</td>
+                            <td>24034493582</td>
+                            <td><span style="color:var(--info)">WorkStarts</span></td>
+                            <td>ALIGNER TSD AFTER P&D</td>
+                            <td>0</td>
+                        </tr>
+                        <tr class="highlight">
+                            <td>3</td>
+                            <td>08-08-2024</td>
+                            <td>DP4420...</td>
+                            <td>DINACA011...</td>
+                            <td>DENTCARE ALIGNERS ZER...</td>
+                            <td>24084493583</td>
+                            <td><span style="color:var(--success)">Dispatched</span></td>
+                            <td>DISPATCH</td>
+                            <td>11043277</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>10-08-2024</td>
+                            <td>DPT358...</td>
+                            <td>DINACA041...</td>
+                            <td>DENTCARE ALIGNERS FIN...</td>
+                            <td>24084493584</td>
+                            <td><span style="color:var(--warning)">SectionOut</span></td>
+                            <td>FINAL REPORT AND MODEL...</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>10-08-2024</td>
+                            <td>DP4420...</td>
+                            <td>DINACA011...</td>
+                            <td>DENTCARE ALIGNERS PRI...</td>
+                            <td>24084493585</td>
+                            <td><span style="color:var(--success)">Dispatched</span></td>
+                            <td>DISPATCH</td>
+                            <td>0</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>21-11-2024</td>
+                            <td>DP7906...</td>
+                            <td>DINACA011...</td>
+                            <td>DENTCARE ALIGNERS REP...</td>
+                            <td>24114493586</td>
+                            <td><span style="color:var(--accent)">SectionIN</span></td>
+                            <td>ALIGNER FABRICATION</td>
+                            <td>0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- BOTTOM SECTION -->
+            <div class="bottom-grid">
+                <div>
+                    <label
+                        style="font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; display: block; margin-bottom: 8px;">Remarks</label>
+                    <div class="remarks-box">
+                        NEW SCAN -3775 CAME ON 08/08/2024 -SANIJA<br>
+                        NEW U/L TRAY CAME ON 28.6.2025<br>
+                        NEW SCAN CAME ON 8/8/2025<br>
+                        NEW SCN -8413 CAME ON 2/2/26
+                    </div>
+                </div>
+                <div class="summary-card">
+                    <div class="summary-line">
+                        <span class="total-label">Subtotal</span>
+                        <span style="font-weight: 600;">₹ 48,797.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span class="total-label">Discount (0%)</span>
+                        <span>₹ 0.00</span>
+                    </div>
+                    <div class="summary-line">
+                        <span class="total-label">Tax Amount</span>
+                        <span>₹ 2,439.85</span>
+                    </div>
+                    <div class="summary-line total">
+                        <span class="total-label">Total Amount</span>
+                        <span class="total-value">₹ 51,236.85</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER ACTIONS -->
+        <footer class="footer">
+            <div class="action-group">
+                <button class="btn">New</button>
+                <button class="btn">Edit</button>
+                <button class="btn">Delete</button>
+            </div>
+            <div class="action-group">
+                <button class="btn">Print SO</button>
+                <button class="btn">Generate JobCard</button>
+                <button class="btn primary">Apply Changes</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Data sync from main app
+        window.addEventListener('load', () => {
+            const params = new URLSearchParams(window.location.search);
+            const jcId = params.get('jc');
+            if (jcId) {
+                document.getElementById('jcIdHeader').textContent = jcId;
+            }
+        });
+
+        // Tab selection logic
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelector('.tab-btn.active').classList.remove('active');
+                btn.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

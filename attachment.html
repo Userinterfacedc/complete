@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="blue">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documents Attached</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #020617;
+            --surface: #0f172a;
+            --surface-2: #1e293b;
+            --border: rgba(255, 255, 255, 0.08);
+            --text: #f8fafc;
+            --muted: #64748b;
+            --accent: #38bdf8;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-2: #f1f5f9;
+            --border: rgba(0, 0, 0, 0.08);
+            --text: #0f172a;
+        }
+
+        [data-accent="blue"] {
+            --accent: #38bdf8;
+        }
+
+        [data-accent="emerald"] {
+            --accent: #10b981;
+        }
+
+        [data-accent="violet"] {
+            --accent: #8b5cf6;
+        }
+
+        [data-accent="amber"] {
+            --accent: #f59e0b;
+        }
+
+        [data-accent="rose"] {
+            --accent: #f43f5e;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        select,
+        button {
+            padding: 6px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-close {
+            background: #ef4444;
+            color: white;
+            border: none;
+        }
+
+        .btn-close:hover {
+            opacity: 0.85;
+        }
+
+        .folder {
+            background: var(--surface);
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            padding: 6px 14px;
+            border-radius: 20px;
+            background: var(--surface-2);
+            cursor: pointer;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .tab.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .section {
+            margin-top: 15px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            background: var(--surface-2);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="header">
+            <h2>Documents Attached</h2>
+
+            <div class="controls">
+                <select id="themeSelect">
+                    <option value="dark">Dark</option>
+                    <option value="light">Light</option>
+                </select>
+
+                <select id="accentSelect">
+                    <option value="blue">Blue</option>
+                    <option value="emerald">Green</option>
+                    <option value="violet">Violet</option>
+                    <option value="amber">Amber</option>
+                    <option value="rose">Rose</option>
+                </select>
+
+                <!-- CLOSE BUTTON -->
+                <button class="btn-close" onclick="closeWindow()">Close</button>
+            </div>
+        </div>
+
+        <div class="folder">
+            <div id="folderTitle">Jobcard #---</div>
+
+            <div class="tabs">
+                <div class="tab active" onclick="setFilter('ALL',this)">All</div>
+                <div class="tab" onclick="setFilter('IMG',this)">Images</div>
+                <div class="tab" onclick="setFilter('PDF',this)">PDF</div>
+            </div>
+
+            <div class="section" id="imageSection">
+                <h3>Images</h3>
+                <div class="grid" id="imageGrid"></div>
+            </div>
+
+            <div class="section" id="pdfSection">
+                <h3>PDF</h3>
+                <div class="grid" id="pdfGrid"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+
+        const attachments = [
+            { name: "img1.jpg", type: "IMG" },
+            { name: "img2.png", type: "IMG" },
+            { name: "doc1.pdf", type: "PDF" },
+            { name: "doc2.pdf", type: "PDF" }
+        ];
+
+        let currentFilter = 'ALL';
+
+        function render() {
+            const images = attachments.filter(a => a.type === 'IMG');
+            const pdfs = attachments.filter(a => a.type === 'PDF');
+
+            document.getElementById('imageGrid').innerHTML =
+                images.map(f => `<div class="card">🖼️ ${f.name}</div>`).join('');
+
+            document.getElementById('pdfGrid').innerHTML =
+                pdfs.map(f => `<div class="card">📄 ${f.name}</div>`).join('');
+
+            document.getElementById('imageSection').classList.toggle('hidden', currentFilter === 'PDF');
+            document.getElementById('pdfSection').classList.toggle('hidden', currentFilter === 'IMG');
+        }
+
+        function setFilter(f, el) {
+            currentFilter = f;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+            render();
+        }
+
+        /* CLOSE FUNCTION */
+        function closeWindow() {
+            // If inside iframe / parent window
+            if (window.parent) {
+                window.parent.postMessage('CLOSE_ATTACHMENT', '*');
+            }
+
+            // Try closing tab (works if opened by script)
+            window.close();
+        }
+
+        // THEME
+        const root = document.documentElement;
+
+        function setTheme(t) {
+            root.setAttribute('data-theme', t);
+            localStorage.setItem('theme', t);
+        }
+
+        function setAccent(a) {
+            root.setAttribute('data-accent', a);
+            localStorage.setItem('accent', a);
+        }
+
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        const savedAccent = localStorage.getItem('accent') || 'blue';
+
+        setTheme(savedTheme);
+        setAccent(savedAccent);
+
+        document.getElementById('themeSelect').value = savedTheme;
+        document.getElementById('accentSelect').value = savedAccent;
+
+        document.getElementById('themeSelect').onchange = e => setTheme(e.target.value);
+        document.getElementById('accentSelect').onchange = e => setAccent(e.target.value);
+
+        // JOB CARD
+        const jc = new URLSearchParams(location.search).get('jc') || '---';
+        document.getElementById('folderTitle').innerText = 'Jobcard #' + jc;
+
+        render();
+
+    </script>
+
+</body>
+
+</html>

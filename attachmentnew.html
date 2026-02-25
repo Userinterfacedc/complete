@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Attachment Button</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --accent: #2563eb;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            height: 100vh;
+            background: transparent;
+            overflow: hidden;
+            padding-right: 10px;
+            /* Consistent gap from right edge of iframe */
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, var(--accent), #6366f1);
+            color: white;
+            border: none;
+            width: 100%;
+            height: 52px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-sizing: border-box;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .icon {
+            font-size: 18px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="action-btn" onclick="openAttachmentViewer()">
+        <span class="icon">📎</span>
+        ATTACHMENT
+    </button>
+
+    <script>
+        function openAttachmentViewer() {
+            // Signal main dashboard to open the new attachment log
+            if (window.parent && window.parent !== window) {
+                window.parent.postMessage({
+                    type: "OPEN_ATTACHMENT",
+                    mode: "log"
+                }, "*");
+            } else {
+                const url = "attachmentnewviewer.html";
+                const win = window.open(url, "_blank", "width=1300,height=850");
+                if (!win) alert("Popup blocked!");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
